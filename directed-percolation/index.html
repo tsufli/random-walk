@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0b1827" />
-<meta name="description" content="An interactive 1+1D directed bond percolation epidemic model: seed growth, absorbing state, finite-density dynamics, and critical scaling." />
+<meta name="description" content="An interactive 1+1D directed bond percolation epidemic model: seed growth, active-state dynamics, and density evolution." />
 <title>Directed Percolation — Interactive Lab</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
@@ -55,31 +55,18 @@
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand"><span class="brand-mark" aria-hidden="true">◈</span><span>DP <span class="muted">/</span> INTERACTIVE LAB</span></div>
-  <nav class="top-links" aria-label="On-page navigation"><a href="#experiment">Experiment</a><a href="#theory">Physics notes</a><a href="#references">References</a></nav>
-  <span class="top-tag">1 spatial + 1 time dimension</span>
-</header>
-<main>
-  <section class="intro">
-    <p class="eyebrow">NONEQUILIBRIUM CRITICAL PHENOMENA</p>
-    <h1>When does an epidemic<br><em>keep spreading?</em></h1>
-    <p class="intro-copy">Compare two initial conditions at the <em>same</em> infection probability: one isolated seed and one fully infected population. Watch spreading versus relaxation to a fluctuating active state.</p>
-    <div class="intro-footer"><div class="critical-stat"><span>CRITICAL POINT · 1+1D BOND DP</span><strong>p<sub>c</sub> ≈ 0.644700185</strong></div><div class="model-chip"><span class="live-dot"></span>Independent left/right transmissions<br>No spontaneous infections</div></div>
-  </section>
 
+<main>
   <section id="experiment" aria-label="Interactive experiment" class="lab">
-    <div class="section-heading"><div><p class="eyebrow">THE EXPERIMENT</p><h2>Explore the transition</h2></div><p>Space runs horizontally. Time flows downward. Each bright cell is infected in that generation.</p></div>
-    <div class="tabs" role="tablist" aria-label="Initial condition or experiment">
+        <div class="tabs" role="tablist" aria-label="Initial condition or experiment">
        <button class="tab active" role="tab" aria-selected="true" aria-controls="pane-sim" id="tab-seed" data-mode="seed">01 <strong>One infected seed</strong></button>
        <button class="tab" role="tab" aria-selected="false" aria-controls="pane-sim" id="tab-full" data-mode="full">02 <strong>Fully infected</strong></button>
-       <button class="tab" role="tab" aria-selected="false" aria-controls="pane-sim" id="tab-ensemble" data-mode="ensemble">03 <strong>Many outbreaks</strong></button>
-       <button class="tab active" role="tab" aria-selected="true" aria-controls="pane-sim" id="tab-compare" data-mode="compare">04 <strong>Compare side by side</strong></button>
+       <button class="tab active" role="tab" aria-selected="true" aria-controls="pane-sim" id="tab-compare" data-mode="compare">03 <strong>Compare side by side</strong></button>
     </div>
     <div class="lab-grid">
        <div class="display-column" id="pane-sim" role="tabpanel" aria-labelledby="tab-compare">
          <div id="legacy-display" class="hidden">
-          <div class="screen-head"><div class="screen-title"><span class="mini-indicator"></span><span id="screen-title">SPACETIME / SINGLE-SEED GROWTH</span></div><span id="regime" class="regime critical">NEAR CRITICAL</span></div>
+          <div class="screen-head"><div class="screen-title"><span class="mini-indicator"></span><span id="screen-title">SPACETIME / SINGLE-SEED GROWTH</span></div></div>
           <div class="screen" id="screen-wrap">
             <canvas id="spacetime" width="401" height="1201" role="img" aria-label="Space time diagram of the infected sites"></canvas>
             <div id="ensemble-placeholder" class="ensemble-placeholder hidden"><div class="large-stats">P<sub>survival</sub>(t)</div><p>Run independent outbreaks from the same initial seed to estimate a survival probability instead of relying on one history.</p><div class="progress-rail"><div id="progress-bar" class="progress-bar"></div></div><span id="progress-label">Ready for an ensemble of runs</span></div>
@@ -93,12 +80,12 @@
             <div class="metric"><span id="state-label">OUTBREAK STATUS</span><strong id="state-stat">ALIVE</strong></div>
           </div>
           <div class="chart-panel"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED QUANTITY</span><h3 id="chart-title">Number of infected sites N(t)</h3></div><label class="toggle"><input id="log-scale" type="checkbox" /><span>Log–log axes</span></label></div>
-          <canvas id="timeseries" width="900" height="275" role="img" aria-label="Time series of the selected order parameter or survival statistic"></canvas><div class="chart-foot"><span id="chart-explanation">One realization. A single seed can die even when p is above the threshold.</span><span id="guide-label" class="guide-label hidden">Critical guide</span></div></div>
+          <canvas id="timeseries" width="900" height="275" role="img" aria-label="Time series of the selected order parameter or survival statistic"></canvas><div class="chart-foot"><span id="chart-explanation">One realization. A single outbreak can die even when other runs at the same probability survive.</span></div></div>
          </div><!-- /legacy-display -->
          <div id="compare-display">
            <div class="compare-intro">
              <div><p class="eyebrow" style="margin-bottom:4px">SAME RULES · TWO INITIAL CONDITIONS</p><h3>Spreading vs. stationarity</h3><p>Both lattices have 401 sites, periodic boundaries and identical <em>p</em>. Their transmission events are independent. Time advances together, from top to bottom.</p></div>
-             <span id="compare-regime" class="regime super compare-regime">SUPERCRITICAL</span>
+             
            </div>
            <div class="compare-grid">
              <article class="compare-card">
@@ -120,18 +107,17 @@
            <div class="chart-panel compare-chart"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED DENSITIES · EACH SINGLE REALIZATION</span><h3>Global infected fraction ρ(t)</h3></div></div>
              <canvas id="compare-plot" width="900" height="288" role="img" aria-label="Comparison of infected density from the seed and fully infected lattice"></canvas>
              <div class="compare-legend"><span><i style="background:#ff7669"></i>Seed: N(t) / 401</span><span><i style="background:#70d5b2"></i>Initially fully infected: ρ(t)</span></div>
-             <p class="compare-lead">The full-lattice density fluctuates around a nonzero level above <em>p<sub>c</sub></em>. Its recent 30-generation average is <strong id="compare-average">—</strong>. The seed curve measures infected fraction, <em>not</em> survival probability. A single seed may die even above the threshold. On a finite lattice, extinction ultimately occurs at 0 &lt; p &lt; 1.</p>
+             <p class="compare-lead">The full-lattice density fluctuates around a nonzero level for sufficiently large transmission probabilities. Its recent 30-generation average is <strong id="compare-average">—</strong>. The seed curve measures infected fraction, <em>not</em> survival probability. A single seed may die even when the full-lattice activity persists. On a finite lattice, extinction ultimately occurs at 0 &lt; p &lt; 1.</p>
            </div>
          </div><!-- /compare-display -->
        </div>
        <aside class="control-card" aria-label="Simulation settings">
          <div class="control-head"><span>CONTROL PANEL</span><span class="chip">BOND DP</span></div>
          <label class="parameter-label" for="probability">TRANSMISSION PROBABILITY <span>p</span></label>
-         <div class="p-output"><output id="p-value" for="probability">0.6447</output><span>/ each outgoing bond</span></div>
-         <input id="probability" aria-label="Transmission probability" type="range" min="0.40" max="0.90" value="0.6447" step="0.0001" />
+         <div class="p-output"><output id="p-value" for="probability">0.7500</output><span>/ each outgoing bond</span></div>
+         <input id="probability" aria-label="Transmission probability" type="range" min="0.40" max="0.90" value="0.7500" step="0.0001" />
          <div class="slider-limits"><span>0.40</span><span>0.90</span></div>
-         <div class="preset-label">JUMP TO A REGIME</div><div class="presets"><button data-p="0.55">Below <small>0.55</small></button><button class="selected" data-p="0.6447">Critical <small>0.6447</small></button><button data-p="0.75">Above <small>0.75</small></button></div>
-         <div class="rule-box"><p class="rule-tag">THE LOCAL UPDATE RULE</p><div class="rule-art" aria-hidden="true"><div class="rule-parent">●</div><div class="rule-forks"><span>↙ <i>p</i></span><span><i>p</i> ↘</span></div><div class="rule-children"><span>○</span><span>○</span></div></div><p>Each infected site transmits independently to its two neighbors at the <strong>next</strong> time step.</p><div class="equation">P(infection | k parents) = 1 − (1 − p)<sup>k</sup></div><p class="rule-note">No infected parents? No new infection. All-healthy is absorbing.</p></div>
+                  <div class="rule-box"><p class="rule-tag">THE LOCAL UPDATE RULE</p><div class="rule-art" aria-hidden="true"><div class="rule-parent">●</div><div class="rule-forks"><span>↙ <i>p</i></span><span><i>p</i> ↘</span></div><div class="rule-children"><span>○</span><span>○</span></div></div><p>Each infected site transmits independently to its two neighbors at the <strong>next</strong> time step.</p><div class="equation">P(infection | k parents) = 1 − (1 − p)<sup>k</sup></div><p class="rule-note">No infected parents? No new infection. All-healthy is absorbing.</p></div>
          <div id="speed-control" class="control-section"><label for="speed">ANIMATION SPEED <output id="speed-value">30</output> gen/s</label><input type="range" id="speed" min="2" max="120" value="30" step="1" /></div>
          <div id="trials-control" class="control-section hidden"><label for="trials">NUMBER OF OUTBREAKS</label><select id="trials"><option value="100">100 trials · quick</option><option value="400" selected>400 trials · clearer</option><option value="1200">1,200 trials · smooth</option></select><label for="ensemble-metric" class="select-second">PLOT QUANTITY</label><select id="ensemble-metric"><option value="survival">Survival probability P(t)</option><option value="mass">Average infected count N(t)</option></select></div>
          <button id="copy-link" class="copy-link">Copy this experiment’s link ↗</button><div id="copy-status" class="sr-only" aria-live="polite"></div>
@@ -139,40 +125,34 @@
     </div>
   </section>
 
-  <section id="theory" class="notes"><div class="section-heading"><div><p class="eyebrow">WHAT TO NOTICE</p><h2>Three observations, one transition</h2></div></div>
-    <div class="note-grid"><article class="note"><div class="note-number">01 / BELOW</div><h3>Extinction wins</h3><p>In the subcritical phase, a single outbreak eventually dies. Starting with a fully infected lattice, the infected fraction falls toward zero.</p></article><article class="note"><div class="note-number">02 / CRITICAL</div><h3>No typical timescale</h3><p>At the threshold the activity is scale-free: survival, population growth and density decay follow power laws over long intervals.</p></article><article class="note"><div class="note-number">03 / ABOVE</div><h3>Activity can persist</h3><p>In an infinite system, a seed has a nonzero survival probability and an initially infected population approaches nonzero density.</p></article></div>
-    <div class="theory-layout"><article class="theory-card"><p class="eyebrow">ORDER PARAMETER</p><h3>Stationary infected density</h3><p>From a fully infected initial condition, the order parameter in the thermodynamic limit is</p><div class="formula">ρ<sub>st</sub> = lim<sub>t→∞</sub> lim<sub>L→∞</sub> ⟨(1/L) ∑<sub>i</sub> n<sub>i</sub>(t)⟩</div><p>In the active phase, <strong>ρ<sub>st</sub> ∝ (p − p<sub>c</sub>)<sup>β</sup></strong> with <strong>β ≈ 0.2765</strong>. Limits matter: a finite stochastic system eventually absorbs for 0 &lt; p &lt; 1.</p></article><article class="theory-card"><p class="eyebrow">DYNAMICAL SCALING</p><h3>What happens at criticality?</h3><div class="scaling-lines"><div>ρ(t) ∼ t<sup>−α</sup><span>from a fully active lattice</span></div><div>P<sub>surv</sub>(t) ∼ t<sup>−δ</sup><span>from many single-seed outbreaks</span></div><div>N(t) ∼ t<sup>θ</sup><span>mean count, including extinct runs</span></div></div><p>In 1+1D: <strong>α ≈ δ ≈ 0.1595</strong>, <strong>θ ≈ 0.3137</strong>. The log–log plot overlays a theoretical slope when close to <em>p<sub>c</sub></em>.</p></article></div>
-    <div class="caveat"><span>IMPORTANT CAVEAT</span><p>“Active phase” means survival is possible in the <em>infinite</em> system, not guaranteed in an individual realization. Finite size, limited time and statistical noise can obscure a sharp transition. This is a minimal epidemic model with one-generation infectiousness, not a realistic model of human epidemics.</p></div>
-  </section>
-  <section id="references" class="references"><h2>For the talk</h2><p>Background and references: <a href="https://doi.org/10.1016/j.aop.2004.09.011" target="_blank" rel="noopener noreferrer">Janssen & Täuber, field-theory review</a>; <a href="https://arxiv.org/abs/cond-mat/0001070" target="_blank" rel="noopener noreferrer">Hinrichsen, nonequilibrium phase transitions</a>; <a href="https://doi.org/10.1103/PhysRevB.33.1982" target="_blank" rel="noopener noreferrer">Essam, Guttmann & De'Bell, directed-bond threshold</a>. The bond threshold and 1+1D exponents quoted here are numerical results.</p><p class="footer-note">Pure client-side simulation · independent random numbers per directed bond · periodic spatial boundaries · 401 sites × 1201 time slices (1200 generations) · no accounts, no server.</p></section>
 </main>
-<footer><span>DIRECTED PERCOLATION / INTERACTIVE LAB</span><a href="#experiment">Back to the experiment ↑</a></footer>
+
 <script>
 /* Directed bond percolation on a 1D periodic lattice.
    Each occupied site attempts two INDEPENDENT transmissions at every generation.
    No spontaneous infections. Designed to run locally with no build tooling. */
 (() => {
   'use strict';
-  const W = 401, T = 1200, PC = 0.644700185;
+  const W = 401, T = 1200;
   const $ = id => document.getElementById(id);
   const canvas = $('spacetime'), g = canvas.getContext('2d', {alpha:false});
   const plot = $('timeseries'), cg = plot.getContext('2d');
   const elements = {
     p: $('probability'), pOut: $('p-value'), speed: $('speed'), speedOut: $('speed-value'),
     tabs: [...document.querySelectorAll('.tab')], play: $('play'), step: $('step'),
-    restart: $('restart'), newSeed: $('new-seed'), regime: $('regime'),
+    restart: $('restart'), newSeed: $('new-seed'),
     title: $('screen-title'), count: $('active-stat'), time: $('time-stat'),
     state: $('state-stat'), activeLabel: $('active-label'), stateLabel: $('state-label'),
     log: $('log-scale'), chartTitle: $('chart-title'), chartExplanation: $('chart-explanation'),
-    guide: $('guide-label'), simControls: $('sim-controls'), ensembleControls: $('ensemble-controls'),
+    simControls: $('sim-controls'), ensembleControls: $('ensemble-controls'),
     placeholder: $('ensemble-placeholder'), ensembleRun: $('run-ensemble'),
     ensembleCancel: $('cancel-ensemble'), progress: $('progress-bar'),
     progressLabel: $('progress-label'), trials: $('trials'), metric: $('ensemble-metric')
   };
   const params = new URLSearchParams(window.location.search);
-  let mode = ['seed','full','ensemble','compare'].includes(params.get('mode')) ? params.get('mode') : 'compare';
+  let mode = ['seed','full','compare'].includes(params.get('mode')) ? params.get('mode') : 'compare';
   let p = Number(params.get('p'));
-  if (params.get('p')===null || !Number.isFinite(p) || p < .4 || p > .9) p = mode==='compare' ? .75 : .6447;
+  if (params.get('p')===null || !Number.isFinite(p) || p < .4 || p > .9) p = .75;
   let speed = 30;
   let runSeed = 10838;
   let random = mulberry32(runSeed);
@@ -218,21 +198,8 @@
     g.fillStyle=rasterActive;
     for(let x=0;x<W;x++) if(activity[x])g.fillRect(x,step,1,1);
   }
-  function labelRegime() {
-    const gap=p-PC;
-    const r=elements.regime;
-    if (Math.abs(gap) < .003) {r.textContent='NEAR CRITICAL';r.className='regime critical';}
-    else if(gap<0){r.textContent='SUBCRITICAL';r.className='regime sub';}
-    else {r.textContent='SUPERCRITICAL';r.className='regime super';}
-    const cr=$('compare-regime'); cr.textContent=r.textContent;cr.className=r.className+' compare-regime';
-  }
-  function selectPreset() {
-    for(const b of document.querySelectorAll('[data-p]')) {
-      b.classList.toggle('selected',Math.abs(Number(b.dataset.p)-p)<.00005);
-    }
-  }
   function displayProbability() {
-    elements.p.value=p.toFixed(4); elements.pOut.textContent=p.toFixed(4);labelRegime();selectPreset();
+    elements.p.value=p.toFixed(4); elements.pOut.textContent=p.toFixed(4);
   }
   function startSimulation(autoplay=false) {
     batchSerial++;
@@ -299,7 +266,7 @@
     $('trials-control').classList.toggle('hidden',!isEnsemble);
     elements.title.textContent=isEnsemble?'STATISTICS / INDEPENDENT OUTBREAKS':mode==='seed'?'SPACETIME / SINGLE-SEED GROWTH':'SPACETIME / FULLY ACTIVE INITIAL STATE';
     elements.chartTitle.textContent=isEnsemble?'Survival probability P(t)':mode==='seed'?'Number of infected sites N(t)':'Infected density ρ(t)';
-    elements.chartExplanation.textContent=isEnsemble?'Average over independently generated single-seed histories.':mode==='seed'?'One realization. A single seed can die even when p is above the threshold.':'Fraction of infected sites, starting from all sites infected.';
+    elements.chartExplanation.textContent=isEnsemble?'Average over independently generated single-seed histories.':mode==='seed'?'One realization. A single outbreak can die even when other runs at the same probability survive.':'Fraction of infected sites, starting from all sites infected.';
     if(isEnsemble){
       values=[]; updateProgress(0,Number(elements.trials.value));updateStats();renderChart();
     } else if(isCompare) { startComparison(false); }
@@ -376,7 +343,7 @@
     if(!values.length){
       cg.fillStyle='#8caabe';cg.textAlign='center';
       cg.fillText(mode==='ensemble'?'Run an ensemble to see the survival law':'No measurements yet',w/2,h/2);
-      elements.guide.classList.add('hidden');return;
+      return;
     }
     const entries=values.map((y,x)=>({x,y})).filter(pt=>pt.x>=(log?1:0)&&Number.isFinite(pt.y)&&(!log||pt.y>0));
     if(!entries.length)return;
@@ -406,25 +373,6 @@
       cg.fillStyle='#85a4b6';cg.textAlign='center';cg.fillText(String(x),xx,h-pad.bottom+19);
     }
     cg.fillStyle='#9ab6c7';cg.textAlign='center';cg.fillText('time t',pad.left+dw/2,h-7);
-    // A predicted slope, normalized to the measured curve at the first usable anchor.
-    const guideOn=log&&Math.abs(p-PC)<.003&&mode!=='seed'&&entries.length>10;
-    elements.guide.classList.toggle('hidden',!guideOn);
-    if(guideOn){
-      const exponent=mode==='full'?-.159464:elements.metric.value==='survival'?-.159464:.313686;
-      const anchor=entries.find(v=>v.x>=Math.min(20,T));
-      if(anchor){
-        cg.beginPath();cg.strokeStyle='#f4c37c';cg.setLineDash([8,5]);cg.lineWidth=2.2;
-        let on=false;
-        for(let x=anchor.x;x<=T;x++){
-          const pred=anchor.y*Math.pow(x/anchor.x,exponent);
-          if(pred<lo||pred>hi)continue;
-          const px=fx(x),py=fy(pred);
-          if(!on){cg.moveTo(px,py);on=true;}else cg.lineTo(px,py);
-        }
-        cg.stroke();cg.setLineDash([]);cg.lineWidth=1;
-        elements.guide.textContent=`Theoretical slope ${exponent.toFixed(3)}`;
-      }
-    }
     cg.strokeStyle='#ff7669';cg.lineWidth=2.6;cg.lineJoin='round';cg.beginPath();
     let begun=false;
     for(const e of entries){const xx=fx(e.x),yy=fy(e.y);if(!Number.isFinite(yy))continue;
@@ -555,7 +503,6 @@
   $('compare-restart').addEventListener('click',()=>startComparison(false));
   $('compare-random').addEventListener('click',()=>{runSeed=newRandomSeed();startComparison(comparison?.playing??false);});
   elements.p.addEventListener('input',ev=>updateProbability(ev.target.value));
-  document.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('click',()=>updateProbability(el.dataset.p)));
   elements.speed.addEventListener('input',ev=>{speed=Number(ev.target.value);elements.speedOut.textContent=String(speed);});
   elements.play.addEventListener('click',()=>{
     if(!playing&&(t>=T||currentCount===0)){startSimulation(true);return;}
@@ -588,7 +535,7 @@
   });
   displayProbability();
   setMode(mode==='seed'?'full':'seed'); // Force a complete first render in all entry modes.
-  setMode(['seed','full','ensemble','compare'].includes(params.get('mode'))?params.get('mode'):'compare');
+  setMode(['seed','full','compare'].includes(params.get('mode'))?params.get('mode'):'compare');
   requestAnimationFrame(onFrame);
 })();
 
