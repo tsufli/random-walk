@@ -89,14 +89,14 @@
            <div class="legacy-simulation">
           <div class="screen-head"><div class="screen-title"><span class="mini-indicator"></span><span id="screen-title">SPACETIME / SINGLE-SEED GROWTH</span></div></div>
           <div class="screen" id="screen-wrap">
-            <canvas id="spacetime" width="800" height="1201" role="img" aria-label="Space time diagram of the infected sites"></canvas>
+            <canvas id="spacetime" width="800" height="2401" role="img" aria-label="Space time diagram of the infected sites"></canvas>
             <div id="ensemble-placeholder" class="ensemble-placeholder hidden"><div class="large-stats">P<sub>survival</sub>(t)</div><p>Run independent outbreaks from the same initial seed to estimate a survival probability instead of relying on one history.</p><div class="progress-rail"><div id="progress-bar" class="progress-bar"></div></div><span id="progress-label">Ready for an ensemble of runs</span></div>
           </div>
           <div class="ruler"><span>← POSITION i →</span><span>TIME t ↓</span></div>
           <div id="sim-controls" class="transport"><button class="primary" id="play">▶ Play</button><button id="restart">↻ Restart</button><button id="new-seed">New randomness</button><span class="keyboard-tip">SPACE play/pause · → step · R restart</span></div>
           <div id="ensemble-controls" class="transport hidden"><button class="primary" id="run-ensemble">▶ Run outbreaks</button><button id="cancel-ensemble" disabled>Cancel</button><span class="keyboard-tip">Each outbreak begins with one infected individual.</span></div>
           <div class="stats-row" aria-live="polite">
-            <div class="metric"><span>TIME STEP</span><strong id="time-stat">0 / 1200</strong></div>
+            <div class="metric"><span>TIME STEP</span><strong id="time-stat">0 / 2400</strong></div>
             <div class="metric"><span id="active-label">ACTIVE SITES</span><strong id="active-stat">1</strong></div>
           </div>
            </div><!-- /legacy-simulation -->
@@ -121,23 +121,23 @@
              <div class="compare-grid">
              <article class="compare-card">
                <div class="compare-card-header"><span class="compare-number">01</span><div><h4>Single infected seed</h4><p>One site at i = 200 · watch the outbreak spread</p></div></div>
-               <div class="compare-raster-view" id="compare-seed-view" tabindex="0" aria-label="Scrollable space-time history for the seed"><canvas class="compare-raster" id="compare-seed" width="800" height="1201" role="img" aria-label="Space-time growth from one infected seed"></canvas></div>
+               <div class="compare-raster-view" id="compare-seed-view" tabindex="0" aria-label="Scrollable space-time history for the seed"><canvas class="compare-raster" id="compare-seed" width="800" height="2401" role="img" aria-label="Space-time growth from one infected seed"></canvas></div>
                <div class="compare-foot"><span>Infected now <strong id="compare-seed-count">1</strong></span><span id="compare-seed-state" class="alive">ALIVE</span></div>
              </article>
              <article class="compare-card">
                <div class="compare-card-header"><span class="compare-number">02</span><div><h4>Initially fully infected</h4><p>All sites infected at t = 0 · watch density relax</p></div></div>
-               <div class="compare-raster-view" id="compare-full-view" tabindex="0" aria-label="Scrollable space-time history for the fully infected lattice"><canvas class="compare-raster" id="compare-full" width="800" height="1201" role="img" aria-label="Space-time evolution from a fully infected lattice"></canvas></div>
+               <div class="compare-raster-view" id="compare-full-view" tabindex="0" aria-label="Scrollable space-time history for the fully infected lattice"><canvas class="compare-raster" id="compare-full" width="800" height="2401" role="img" aria-label="Space-time evolution from a fully infected lattice"></canvas></div>
                <div class="compare-foot"><span>Infected fraction <strong id="compare-full-density">100.0%</strong></span><span id="compare-full-state" class="alive">ACTIVE</span></div>
              </article>
            </div>
-           <div class="compare-axis"><span>← POSITION i →</span><span>TIME t ↓ · 1200 GENERATIONS</span></div>
+           <div class="compare-axis"><span>← POSITION i →</span><span>TIME t ↓ · 2400 GENERATIONS</span></div>
            <div class="transport compare-actions" aria-label="Synchronized controls">
              <button id="compare-play" class="primary">▶ Play both</button><button id="compare-restart">↻ Restart</button><button id="compare-random">New realizations</button>
            </div>
            </div><!-- /compare-main -->
            <div class="compare-side">
              <div id="compare-control-slot"></div>
-             <div class="compare-overview"><span>SYNCHRONIZED GENERATION</span><output id="compare-time">0 / 1200</output></div>
+             <div class="compare-overview"><span>SYNCHRONIZED GENERATION</span><output id="compare-time">0 / 2400</output></div>
            <div class="chart-panel compare-chart"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED DENSITIES · EACH SINGLE REALIZATION</span><h3>Global infected fraction ρ(t)</h3></div></div>
              <canvas id="compare-plot" width="900" height="288" role="img" aria-label="Comparison of infected density from the seed and fully infected lattice"></canvas>
              <div class="compare-legend"><span><i style="background:#ff7669"></i>Seed: ρ(t)</span><span><i style="background:#70d5b2"></i>Initially fully infected: ρ(t)</span></div>
@@ -158,7 +158,7 @@
    No spontaneous infections. Designed to run locally with no build tooling. */
 (() => {
   'use strict';
-  const W = 400, T = 1200, RASTER_W = 2 * W, RASTER_H = T + 1;
+  const W = 400, T = 2400, RASTER_W = 2 * W, RASTER_H = T + 1;
   const seedX = Math.floor(W / 2);
   const $ = id => document.getElementById(id);
   const canvas = $('spacetime'), g = canvas.getContext('2d', {alpha:false});
@@ -383,7 +383,7 @@
     const fx=x=>pad.left+dw*(log?Math.log(Math.max(1,x))/Math.log(T):x/T);
     const fy=y=>pad.top+dh*(1-(log?(Math.log(y)-Math.log(lo))/(Math.log(hi)-Math.log(lo)):(y-lo)/(hi-lo)));
     // Axes and guides.
-    const tickX=log?[1,2,5,10,20,50,100,200,500,1000,1200]:[0,200,400,600,800,1000,1200];
+    const tickX=log?[1,2,5,10,20,50,100,200,500,1000,2000,2400]:[0,400,800,1200,1600,2000,2400];
     for(let j=0;j<5;j++){
       const y=pad.top+j*dh/4;
       cg.strokeStyle='#294255';cg.beginPath();cg.moveTo(pad.left,y);cg.lineTo(w-pad.right,y);cg.stroke();
@@ -493,7 +493,7 @@
       cpg.strokeStyle='#2d495d';cpg.beginPath();cpg.moveTo(left,y);cpg.lineTo(w-right,y);cpg.stroke();
       cpg.fillStyle='#96b1bf';cpg.textAlign='right';cpg.fillText(v.toFixed(2),left-12,y+4);
     }
-    for(const tt of [0,200,400,600,800,1000,1200]){
+    for(const tt of [0,400,800,1200,1600,2000,2400]){
       const x=fx(tt);cpg.strokeStyle='#20394b';cpg.beginPath();cpg.moveTo(x,top);cpg.lineTo(x,top+dh);cpg.stroke();
       cpg.fillStyle='#96b1bf';cpg.textAlign='center';cpg.fillText(tt,x,h-bottom+19);
     }
