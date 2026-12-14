@@ -72,21 +72,16 @@
             <div id="ensemble-placeholder" class="ensemble-placeholder hidden"><div class="large-stats">P<sub>survival</sub>(t)</div><p>Run independent outbreaks from the same initial seed to estimate a survival probability instead of relying on one history.</p><div class="progress-rail"><div id="progress-bar" class="progress-bar"></div></div><span id="progress-label">Ready for an ensemble of runs</span></div>
           </div>
           <div class="ruler"><span>← POSITION x →</span><span>TIME t ↓</span></div>
-          <div id="sim-controls" class="transport"><button class="primary" id="play">▶ Play</button><button id="step">Step +1</button><button id="restart">↻ Restart</button><button id="new-seed">New randomness</button><span class="keyboard-tip">SPACE play/pause · → step · R restart</span></div>
+          <div id="sim-controls" class="transport"><button class="primary" id="play">▶ Play</button><button id="restart">↻ Restart</button><button id="new-seed">New randomness</button><span class="keyboard-tip">SPACE play/pause · → step · R restart</span></div>
           <div id="ensemble-controls" class="transport hidden"><button class="primary" id="run-ensemble">▶ Run outbreaks</button><button id="cancel-ensemble" disabled>Cancel</button><span class="keyboard-tip">Each outbreak begins with one infected individual.</span></div>
           <div class="stats-row" aria-live="polite">
             <div class="metric"><span>TIME STEP</span><strong id="time-stat">0 / 1200</strong></div>
             <div class="metric"><span id="active-label">ACTIVE SITES</span><strong id="active-stat">1</strong></div>
-            <div class="metric"><span id="state-label">OUTBREAK STATUS</span><strong id="state-stat">ALIVE</strong></div>
           </div>
           <div class="chart-panel"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED QUANTITY</span><h3 id="chart-title">Number of infected sites N(t)</h3></div><label class="toggle"><input id="log-scale" type="checkbox" /><span>Log–log axes</span></label></div>
           <canvas id="timeseries" width="900" height="275" role="img" aria-label="Time series of the selected order parameter or survival statistic"></canvas><div class="chart-foot"><span id="chart-explanation">One realization. A single outbreak can die even when other runs at the same probability survive.</span></div></div>
          </div><!-- /legacy-display -->
          <div id="compare-display">
-           <div class="compare-intro">
-             <div><p class="eyebrow" style="margin-bottom:4px">SAME RULES · TWO INITIAL CONDITIONS</p><h3>Spreading vs. stationarity</h3><p>Both lattices have 400 sites, periodic boundaries and identical <em>p</em>. Their transmission events are independent. Time advances together, from top to bottom.</p></div>
-             
-           </div>
            <div class="compare-grid">
              <article class="compare-card">
                <div class="compare-card-header"><span class="compare-number">01</span><div><h4>Single infected seed</h4><p>One site at x = 200 · watch the outbreak spread</p></div></div>
@@ -101,7 +96,7 @@
            </div>
            <div class="compare-axis"><span>← POSITION x →</span><span>TIME t ↓ · 1200 GENERATIONS · SCROLL TO INSPECT FULL HISTORY</span></div>
            <div class="transport compare-actions" aria-label="Synchronized controls">
-             <button id="compare-play" class="primary">▶ Play both</button><button id="compare-step">Step both +1</button><button id="compare-restart">↻ Restart</button><button id="compare-random">New realizations</button>
+             <button id="compare-play" class="primary">▶ Play both</button><button id="compare-restart">↻ Restart</button><button id="compare-random">New realizations</button>
            </div>
            <div class="compare-overview"><span>SYNCHRONIZED GENERATION</span><output id="compare-time">0 / 1200</output></div>
            <div class="chart-panel compare-chart"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED DENSITIES · EACH SINGLE REALIZATION</span><h3>Global infected fraction ρ(t)</h3></div></div>
@@ -117,10 +112,8 @@
          <div class="p-output"><output id="p-value" for="probability">0.7500</output><span>/ each outgoing bond</span></div>
          <input id="probability" aria-label="Transmission probability" type="range" min="0.40" max="0.90" value="0.7500" step="0.0001" />
          <div class="slider-limits"><span>0.40</span><span>0.90</span></div>
-                  <div class="rule-box"><p class="rule-tag">THE LOCAL UPDATE RULE</p><div class="rule-art" aria-hidden="true"><div class="rule-parent">●</div><div class="rule-forks"><span>↙ <i>p</i></span><span><i>p</i> ↘</span></div><div class="rule-children"><span>○</span><span>○</span></div></div><p>Each infected site transmits independently to its two neighbors at the <strong>next</strong> time step.</p><div class="equation">P(infection | k parents) = 1 − (1 − p)<sup>k</sup></div><p class="rule-note">No infected parents? No new infection. All-healthy is absorbing.</p></div>
          <div id="speed-control" class="control-section"><label for="speed">ANIMATION SPEED <output id="speed-value">30</output> gen/s</label><input type="range" id="speed" min="2" max="120" value="30" step="1" /></div>
          <div id="trials-control" class="control-section hidden"><label for="trials">NUMBER OF OUTBREAKS</label><select id="trials"><option value="100">100 trials · quick</option><option value="400" selected>400 trials · clearer</option><option value="1200">1,200 trials · smooth</option></select><label for="ensemble-metric" class="select-second">PLOT QUANTITY</label><select id="ensemble-metric"><option value="survival">Survival probability P(t)</option><option value="mass">Average infected count N(t)</option></select></div>
-         <button id="copy-link" class="copy-link">Copy this experiment’s link ↗</button><div id="copy-status" class="sr-only" aria-live="polite"></div>
        </aside>
     </div>
   </section>
@@ -140,10 +133,10 @@
   const plot = $('timeseries'), cg = plot.getContext('2d');
   const elements = {
     p: $('probability'), pOut: $('p-value'), speed: $('speed'), speedOut: $('speed-value'),
-    tabs: [...document.querySelectorAll('.tab')], play: $('play'), step: $('step'),
+    tabs: [...document.querySelectorAll('.tab')], play: $('play'),
     restart: $('restart'), newSeed: $('new-seed'),
     title: $('screen-title'), count: $('active-stat'), time: $('time-stat'),
-    state: $('state-stat'), activeLabel: $('active-label'), stateLabel: $('state-label'),
+    activeLabel: $('active-label'),
     log: $('log-scale'), chartTitle: $('chart-title'), chartExplanation: $('chart-explanation'),
     simControls: $('sim-controls'), ensembleControls: $('ensemble-controls'),
     placeholder: $('ensemble-placeholder'), ensembleRun: $('run-ensemble'),
@@ -235,16 +228,12 @@
     elements.time.textContent=mode==='ensemble'?`${T} generations`:`${t} / ${T}`;
     if(mode==='ensemble') {
       elements.activeLabel.textContent='COMPLETED RUNS';
-      elements.stateLabel.textContent='SURVIVAL AT t = 1200';
       elements.count.textContent=ensemble?ensemble.done.toLocaleString():'0';
       let total=ensemble?ensemble.done:0;
-      elements.state.textContent=total?(100*ensemble.survivors[T]/total).toFixed(1)+'%':'—';
       return;
     }
     elements.activeLabel.textContent=mode==='seed'?'ACTIVE SITES':'INFECTED FRACTION';
-    elements.stateLabel.textContent=mode==='seed'?'OUTBREAK STATUS':'LATTICE STATUS';
     elements.count.textContent=mode==='seed'?`${currentCount}`:`${(100*currentCount/W).toFixed(1)}%`;
-    elements.state.textContent=currentCount===0?'ABSORBED':t>=T?'END OF WINDOW':playing?'SPREADING':'PAUSED';
   }
   function setMode(selected) {
     if (mode===selected && (values.length || (comparison && selected==='compare'))) return;
@@ -500,7 +489,6 @@
   // Interface wiring.
   for(const tab of elements.tabs)tab.addEventListener('click',()=>setMode(tab.dataset.mode));
   $('compare-play').addEventListener('click',()=>{if(!comparison || comparison.t>=T){startComparison(true);return;}comparison.playing=!comparison.playing;comparison.lastFrame=0;comparison.elapsed=0;updateCompare();});
-  $('compare-step').addEventListener('click',()=>{comparison.playing=false;stepComparison();updateCompare();});
   $('compare-restart').addEventListener('click',()=>startComparison(false));
   $('compare-random').addEventListener('click',()=>{runSeed=newRandomSeed();startComparison(comparison?.playing??false);});
   elements.p.addEventListener('input',ev=>updateProbability(ev.target.value));
@@ -509,7 +497,6 @@
     if(!playing&&(t>=T||currentCount===0)){startSimulation(true);return;}
     playing=!playing;prevTime=0;timeDebt=0;elements.play.textContent=playing?'Ⅱ Pause':'▶ Play';updateStats();
   });
-  elements.step.addEventListener('click',()=>{playing=false;elements.play.textContent='▶ Play';simulateOne();});
   elements.restart.addEventListener('click',()=>startSimulation(false));
   elements.newSeed.addEventListener('click',()=>{runSeed=newRandomSeed();startSimulation(playing);});
   elements.ensembleRun.addEventListener('click',beginEnsemble);
@@ -531,7 +518,6 @@
     if(mode==='ensemble')return;
     const compareMode=mode==='compare';
     if(e.code==='Space'){e.preventDefault();$(compareMode?'compare-play':'play').click();}
-    if(e.code==='ArrowRight'){e.preventDefault();$(compareMode?'compare-step':'step').click();}
     if(e.key.toLowerCase()==='r'){e.preventDefault();$(compareMode?'compare-restart':'restart').click();}
   });
   displayProbability();
