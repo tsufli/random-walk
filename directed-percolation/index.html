@@ -54,6 +54,24 @@
 #legacy-display .screen canvas{height:auto;width:100%;object-fit:contain}
 #legacy-display .ensemble-placeholder{position:absolute;inset:0;height:100%}
 .legacy-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}.legacy-simulation{min-width:0}.legacy-chart{min-width:0;max-width:460px}.legacy-chart .chart-head{display:block}.legacy-chart .toggle{margin-top:8px}.legacy-chart #timeseries{width:100%;height:auto}@media(max-width:1050px){.legacy-layout{grid-template-columns:1fr}.legacy-chart{width:100%}}
+
+.lab-grid{display:block}
+.legacy-layout{grid-template-columns:minmax(0,1fr) minmax(310px,340px);gap:14px}
+.legacy-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.legacy-chart{max-width:none;margin:0}
+.legacy-chart .chart-head{display:block}
+.legacy-chart .toggle{margin-top:8px}
+.compare-layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:14px;align-items:start}
+.compare-main,.compare-side{min-width:0}
+.compare-side{display:flex;flex-direction:column;gap:14px}
+.compare-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.compare-chart{margin-top:0}
+.compare-overview{margin-top:0}
+.compare-actions{margin:7px 0 0}
+.compare-axis{margin:10px 2px 8px}
+@media(max-width:1100px){.compare-layout{grid-template-columns:1fr}.compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1050px){.legacy-layout{grid-template-columns:1fr}}
+@media(max-width:680px){.compare-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -71,7 +89,7 @@
            <div class="legacy-simulation">
           <div class="screen-head"><div class="screen-title"><span class="mini-indicator"></span><span id="screen-title">SPACETIME / SINGLE-SEED GROWTH</span></div></div>
           <div class="screen" id="screen-wrap">
-            <canvas id="spacetime" width="400" height="1201" role="img" aria-label="Space time diagram of the infected sites"></canvas>
+            <canvas id="spacetime" width="800" height="2402" role="img" aria-label="Space time diagram of the infected sites"></canvas>
             <div id="ensemble-placeholder" class="ensemble-placeholder hidden"><div class="large-stats">P<sub>survival</sub>(t)</div><p>Run independent outbreaks from the same initial seed to estimate a survival probability instead of relying on one history.</p><div class="progress-rail"><div id="progress-bar" class="progress-bar"></div></div><span id="progress-label">Ready for an ensemble of runs</span></div>
           </div>
           <div class="ruler"><span>← POSITION x →</span><span>TIME t ↓</span></div>
@@ -82,35 +100,9 @@
             <div class="metric"><span id="active-label">ACTIVE SITES</span><strong id="active-stat">1</strong></div>
           </div>
            </div><!-- /legacy-simulation -->
-           <div class="chart-panel legacy-chart"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED QUANTITY</span><h3 id="chart-title">Number of infected sites N(t)</h3></div><label class="toggle"><input id="log-scale" type="checkbox" /><span>Log–log axes</span></label></div>
-          <canvas id="timeseries" width="420" height="340" role="img" aria-label="Time series of the selected order parameter or survival statistic"></canvas></div>
-         </div><!-- /legacy-display -->
-         <div id="compare-display">
-           <div class="compare-grid">
-             <article class="compare-card">
-               <div class="compare-card-header"><span class="compare-number">01</span><div><h4>Single infected seed</h4><p>One site at x = 200 · watch the outbreak spread</p></div></div>
-               <div class="compare-raster-view" id="compare-seed-view" tabindex="0" aria-label="Scrollable space-time history for the seed"><canvas class="compare-raster" id="compare-seed" width="400" height="1201" role="img" aria-label="Space-time growth from one infected seed"></canvas></div>
-               <div class="compare-foot"><span>Infected now <strong id="compare-seed-count">1</strong></span><span id="compare-seed-state" class="alive">ALIVE</span></div>
-             </article>
-             <article class="compare-card">
-               <div class="compare-card-header"><span class="compare-number">02</span><div><h4>Initially fully infected</h4><p>All sites infected at t = 0 · watch density relax</p></div></div>
-               <div class="compare-raster-view" id="compare-full-view" tabindex="0" aria-label="Scrollable space-time history for the fully infected lattice"><canvas class="compare-raster" id="compare-full" width="400" height="1201" role="img" aria-label="Space-time evolution from a fully infected lattice"></canvas></div>
-               <div class="compare-foot"><span>Infected fraction <strong id="compare-full-density">100.0%</strong></span><span id="compare-full-state" class="alive">ACTIVE</span></div>
-             </article>
-           </div>
-           <div class="compare-axis"><span>← POSITION x →</span><span>TIME t ↓ · 1200 GENERATIONS · SCROLL TO INSPECT FULL HISTORY</span></div>
-           <div class="transport compare-actions" aria-label="Synchronized controls">
-             <button id="compare-play" class="primary">▶ Play both</button><button id="compare-restart">↻ Restart</button><button id="compare-random">New realizations</button>
-           </div>
-           <div class="compare-overview"><span>SYNCHRONIZED GENERATION</span><output id="compare-time">0 / 1200</output></div>
-           <div class="chart-panel compare-chart"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED DENSITIES · EACH SINGLE REALIZATION</span><h3>Global infected fraction ρ(t)</h3></div></div>
-             <canvas id="compare-plot" width="900" height="288" role="img" aria-label="Comparison of infected density from the seed and fully infected lattice"></canvas>
-             <div class="compare-legend"><span><i style="background:#ff7669"></i>Seed: N(t) / 400</span><span><i style="background:#70d5b2"></i>Initially fully infected: ρ(t)</span></div>
-             <p class="compare-lead">The full-lattice density fluctuates around a nonzero level for sufficiently large transmission probabilities. Its recent 30-generation average is <strong id="compare-average">—</strong>. The seed curve measures infected fraction, <em>not</em> survival probability. A single seed may die even when the full-lattice activity persists. On a finite lattice, extinction ultimately occurs at 0 &lt; p &lt; 1.</p>
-           </div>
-         </div><!-- /compare-display -->
-       </div>
-       <aside class="control-card" aria-label="Simulation settings">
+           <div class="legacy-side">
+             <div id="legacy-control-slot">
+       <aside id="control-panel" class="control-card" aria-label="Simulation settings">
          <div class="control-head"><span>CONTROL PANEL</span><span class="chip">BOND DP</span></div>
          <label class="parameter-label" for="probability">TRANSMISSION PROBABILITY <span>p</span></label>
          <div class="p-output"><output id="p-value" for="probability">0.7500</output><span>/ each outgoing bond</span></div>
@@ -119,6 +111,42 @@
          <div id="speed-control" class="control-section"><label for="speed">ANIMATION SPEED <output id="speed-value">30</output> gen/s</label><input type="range" id="speed" min="2" max="120" value="30" step="1" /></div>
          <div id="trials-control" class="control-section hidden"><label for="trials">NUMBER OF OUTBREAKS</label><select id="trials"><option value="100">100 trials · quick</option><option value="400" selected>400 trials · clearer</option><option value="1200">1,200 trials · smooth</option></select><label for="ensemble-metric" class="select-second">PLOT QUANTITY</label><select id="ensemble-metric"><option value="survival">Survival probability P(t)</option><option value="mass">Average infected count N(t)</option></select></div>
        </aside>
+             </div>
+             <div class="chart-panel legacy-chart"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED QUANTITY</span><h3 id="chart-title">Infected fraction ρ(t)</h3></div><label class="toggle"><input id="log-scale" type="checkbox" /><span>Log–log axes</span></label></div>
+          <canvas id="timeseries" width="420" height="340" role="img" aria-label="Time series of the selected order parameter or survival statistic"></canvas></div>
+           </div><!-- /legacy-side -->
+         </div><!-- /legacy-display -->
+         <div id="compare-display" class="compare-layout">
+           <div class="compare-main">
+             <div class="compare-grid">
+             <article class="compare-card">
+               <div class="compare-card-header"><span class="compare-number">01</span><div><h4>Single infected seed</h4><p>One site at x = 200 · watch the outbreak spread</p></div></div>
+               <div class="compare-raster-view" id="compare-seed-view" tabindex="0" aria-label="Scrollable space-time history for the seed"><canvas class="compare-raster" id="compare-seed" width="800" height="2402" role="img" aria-label="Space-time growth from one infected seed"></canvas></div>
+               <div class="compare-foot"><span>Infected now <strong id="compare-seed-count">1</strong></span><span id="compare-seed-state" class="alive">ALIVE</span></div>
+             </article>
+             <article class="compare-card">
+               <div class="compare-card-header"><span class="compare-number">02</span><div><h4>Initially fully infected</h4><p>All sites infected at t = 0 · watch density relax</p></div></div>
+               <div class="compare-raster-view" id="compare-full-view" tabindex="0" aria-label="Scrollable space-time history for the fully infected lattice"><canvas class="compare-raster" id="compare-full" width="800" height="2402" role="img" aria-label="Space-time evolution from a fully infected lattice"></canvas></div>
+               <div class="compare-foot"><span>Infected fraction <strong id="compare-full-density">100.0%</strong></span><span id="compare-full-state" class="alive">ACTIVE</span></div>
+             </article>
+           </div>
+           <div class="compare-axis"><span>← POSITION x →</span><span>TIME t ↓ · 1200 GENERATIONS · SCROLL TO INSPECT FULL HISTORY</span></div>
+           <div class="transport compare-actions" aria-label="Synchronized controls">
+             <button id="compare-play" class="primary">▶ Play both</button><button id="compare-restart">↻ Restart</button><button id="compare-random">New realizations</button>
+           </div>
+           </div><!-- /compare-main -->
+           <div class="compare-side">
+             <div id="compare-control-slot"></div>
+             <div class="compare-overview"><span>SYNCHRONIZED GENERATION</span><output id="compare-time">0 / 1200</output></div>
+           <div class="chart-panel compare-chart"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED DENSITIES · EACH SINGLE REALIZATION</span><h3>Global infected fraction ρ(t)</h3></div></div>
+             <canvas id="compare-plot" width="900" height="288" role="img" aria-label="Comparison of infected density from the seed and fully infected lattice"></canvas>
+             <div class="compare-legend"><span><i style="background:#ff7669"></i>Seed: ρ(t)</span><span><i style="background:#70d5b2"></i>Initially fully infected: ρ(t)</span></div>
+             <p class="compare-lead">The full-lattice density fluctuates around a nonzero level for sufficiently large transmission probabilities. Its recent 30-generation average is <strong id="compare-average">—</strong>. The seed curve measures infected fraction, <em>not</em> survival probability. A single seed may die even when the full-lattice activity persists. On a finite lattice, extinction ultimately occurs at 0 &lt; p &lt; 1.</p>
+           </div>
+           </div><!-- /compare-side -->
+         </div><!-- /compare-display -->
+       </div>
+
     </div>
   </section>
 
@@ -130,7 +158,7 @@
    No spontaneous infections. Designed to run locally with no build tooling. */
 (() => {
   'use strict';
-  const W = 400, T = 1200;
+  const W = 400, T = 1200, RASTER_W = 2 * W, RASTER_H = 2 * T + 2;
   const seedX = Math.floor(W / 2);
   const $ = id => document.getElementById(id);
   const canvas = $('spacetime'), g = canvas.getContext('2d', {alpha:false});
@@ -176,9 +204,9 @@
   }
   function stepInto(a,b,probability,rng) {
     b.fill(0);
-    // Outgoing bonds are independent, even when they share a target.
+    // On the tilted lattice, each site sends independent bonds to x and x+1.
     for (let x = 0; x < W; x++) if (a[x]) {
-      if (rng() < probability) b[x===0 ? W-1 : x-1]=1;
+      if (rng() < probability) b[x]=1;
       if (rng() < probability) b[x===W-1 ? 0 : x+1]=1;
     }
     let sum=0;
@@ -191,10 +219,11 @@
     }
     return (Date.now() ^ Math.floor(Math.random()*0xffffffff)) >>> 0;
   }
-  function backgroundRaster() {g.fillStyle=rasterBack;g.fillRect(0,0,W,T+1);}
+  function rasterX(x,step) { return (2*x-step+RASTER_W*2)%RASTER_W; }
+  function backgroundRaster() {g.fillStyle=rasterBack;g.fillRect(0,0,RASTER_W,RASTER_H);}
   function rasterRow(step, activity) {
     g.fillStyle=rasterActive;
-    for(let x=0;x<W;x++) if(activity[x])g.fillRect(x,step,1,1);
+    for(let x=0;x<W;x++) if(activity[x])g.fillRect(rasterX(x,step),2*step,2,2);
   }
   function displayProbability() {
     elements.p.value=p.toFixed(4); elements.pOut.textContent=p.toFixed(4);
@@ -208,7 +237,7 @@
     currentCount=mode==='seed'?1:W;
     t=0;timeDebt=0;prevTime=0;
     backgroundRaster();rasterRow(0,current);$('screen-wrap').scrollTop=0;
-    values=[mode==='seed'?1:1];
+    values=[mode==='seed'?1/W:1];
     updateStats();renderChart();
   }
   function simulateOne() {
@@ -223,7 +252,7 @@
       const target=Math.max(0,y-viewport.clientHeight+42);
       if(target>viewport.scrollTop)viewport.scrollTop=target;
     }
-    values.push(mode==='seed'?currentCount:currentCount/W);
+    values.push(currentCount/W);
     if(t>=T||currentCount===0){playing=false;elements.play.textContent='▶ Play';}
     updateStats();
     renderChart();
@@ -250,6 +279,7 @@
     $('pane-sim').setAttribute('aria-labelledby',`tab-${mode}`);
     const isEnsemble=mode==='ensemble';
     const isCompare=mode==='compare';
+    $(isCompare?'compare-control-slot':'legacy-control-slot').appendChild($('control-panel'));
     $('legacy-display').classList.toggle('hidden',isCompare);
     $('compare-display').classList.toggle('hidden',!isCompare);
     canvas.classList.toggle('hidden',isEnsemble);
@@ -259,7 +289,7 @@
     $('speed-control').classList.toggle('hidden',isEnsemble);
     $('trials-control').classList.toggle('hidden',!isEnsemble);
     elements.title.textContent=isEnsemble?'STATISTICS / INDEPENDENT OUTBREAKS':mode==='seed'?'SPACETIME / SINGLE-SEED GROWTH':'SPACETIME / FULLY ACTIVE INITIAL STATE';
-    elements.chartTitle.textContent=isEnsemble?'Survival probability P(t)':mode==='seed'?'Number of infected sites N(t)':'Infected density ρ(t)';
+    elements.chartTitle.textContent=isEnsemble?'Survival probability P(t)':'Infected fraction ρ(t)';
     if(isEnsemble){
       values=[]; updateProgress(0,Number(elements.trials.value));updateStats();renderChart();
     } else if(isCompare) { startComparison(false); }
@@ -366,6 +396,8 @@
       cg.fillStyle='#85a4b6';cg.textAlign='center';cg.fillText(String(x),xx,h-pad.bottom+19);
     }
     cg.fillStyle='#9ab6c7';cg.textAlign='center';cg.fillText('time t',pad.left+dw/2,h-7);
+    const yLabel=mode==='ensemble'?(elements.metric.value==='survival'?'survival probability':'mean infected sites'):'infected fraction';
+    cg.save();cg.translate(15,pad.top+dh/2);cg.rotate(-Math.PI/2);cg.fillText(yLabel,0,0);cg.restore();
     cg.strokeStyle='#ff7669';cg.lineWidth=2.6;cg.lineJoin='round';cg.beginPath();
     let begun=false;
     for(const e of entries){const xx=fx(e.x),yy=fy(e.y);if(!Number.isFinite(yy))continue;
@@ -382,11 +414,11 @@
   const comparePlot=$('compare-plot'),cpg=comparePlot.getContext('2d');
   const seedInk='#ff7669',fullInk='#70d5b2';
   function initCompareRaster(ctx,ink,a) {
-    ctx.fillStyle=rasterBack;ctx.fillRect(0,0,W,T+1);
-    ctx.fillStyle=ink;for(let x=0;x<W;x++) if(a[x])ctx.fillRect(x,0,1,1);
+    ctx.fillStyle=rasterBack;ctx.fillRect(0,0,RASTER_W,RASTER_H);
+    ctx.fillStyle=ink;for(let x=0;x<W;x++) if(a[x])ctx.fillRect(rasterX(x,0),0,2,2);
   }
   function compareRasterRow(ctx,ink,a,y){
-    ctx.fillStyle=ink;for(let x=0;x<W;x++)if(a[x])ctx.fillRect(x,y,1,1);
+    ctx.fillStyle=ink;for(let x=0;x<W;x++)if(a[x])ctx.fillRect(rasterX(x,y),2*y,2,2);
   }
   const compareViews=[$('compare-seed-view'),$('compare-full-view')];
   for(const [i,el] of compareViews.entries()){
