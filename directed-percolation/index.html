@@ -52,6 +52,7 @@
 #legacy-display .screen{height:min(68vh,680px);aspect-ratio:auto;overflow-y:auto;display:block;scrollbar-width:thin;scrollbar-color:#46677a #14283a}
 #legacy-display .screen canvas{height:auto;width:100%;object-fit:contain}
 #legacy-display .ensemble-placeholder{position:absolute;inset:0;height:100%}
+.legacy-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}.legacy-simulation{min-width:0}.legacy-chart{min-width:0;max-width:460px}.legacy-chart .chart-head{display:block}.legacy-chart .toggle{margin-top:8px}.legacy-chart #timeseries{width:100%;height:auto}@media(max-width:1050px){.legacy-layout{grid-template-columns:1fr}.legacy-chart{width:100%}}
 </style>
 </head>
 <body>
@@ -65,7 +66,8 @@
     </div>
     <div class="lab-grid">
        <div class="display-column" id="pane-sim" role="tabpanel" aria-labelledby="tab-compare">
-         <div id="legacy-display" class="hidden">
+         <div id="legacy-display" class="legacy-layout hidden">
+           <div class="legacy-simulation">
           <div class="screen-head"><div class="screen-title"><span class="mini-indicator"></span><span id="screen-title">SPACETIME / SINGLE-SEED GROWTH</span></div></div>
           <div class="screen" id="screen-wrap">
             <canvas id="spacetime" width="400" height="1201" role="img" aria-label="Space time diagram of the infected sites"></canvas>
@@ -78,8 +80,9 @@
             <div class="metric"><span>TIME STEP</span><strong id="time-stat">0 / 1200</strong></div>
             <div class="metric"><span id="active-label">ACTIVE SITES</span><strong id="active-stat">1</strong></div>
           </div>
-          <div class="chart-panel"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED QUANTITY</span><h3 id="chart-title">Number of infected sites N(t)</h3></div><label class="toggle"><input id="log-scale" type="checkbox" /><span>Log–log axes</span></label></div>
-          <canvas id="timeseries" width="900" height="275" role="img" aria-label="Time series of the selected order parameter or survival statistic"></canvas><div class="chart-foot"><span id="chart-explanation">One realization. A single outbreak can die even when other runs at the same probability survive.</span></div></div>
+           </div><!-- /legacy-simulation -->
+           <div class="chart-panel legacy-chart"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED QUANTITY</span><h3 id="chart-title">Number of infected sites N(t)</h3></div><label class="toggle"><input id="log-scale" type="checkbox" /><span>Log–log axes</span></label></div>
+          <canvas id="timeseries" width="420" height="340" role="img" aria-label="Time series of the selected order parameter or survival statistic"></canvas><div class="chart-foot"><span id="chart-explanation">One realization. A single outbreak can die even when other runs at the same probability survive.</span></div></div>
          </div><!-- /legacy-display -->
          <div id="compare-display">
            <div class="compare-grid">
