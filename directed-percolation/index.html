@@ -89,10 +89,10 @@
            <div class="legacy-simulation">
           <div class="screen-head"><div class="screen-title"><span class="mini-indicator"></span><span id="screen-title">SPACETIME / SINGLE-SEED GROWTH</span></div></div>
           <div class="screen" id="screen-wrap">
-            <canvas id="spacetime" width="800" height="2402" role="img" aria-label="Space time diagram of the infected sites"></canvas>
+            <canvas id="spacetime" width="800" height="1201" role="img" aria-label="Space time diagram of the infected sites"></canvas>
             <div id="ensemble-placeholder" class="ensemble-placeholder hidden"><div class="large-stats">P<sub>survival</sub>(t)</div><p>Run independent outbreaks from the same initial seed to estimate a survival probability instead of relying on one history.</p><div class="progress-rail"><div id="progress-bar" class="progress-bar"></div></div><span id="progress-label">Ready for an ensemble of runs</span></div>
           </div>
-          <div class="ruler"><span>← POSITION x →</span><span>TIME t ↓</span></div>
+          <div class="ruler"><span>← POSITION i →</span><span>TIME t ↓</span></div>
           <div id="sim-controls" class="transport"><button class="primary" id="play">▶ Play</button><button id="restart">↻ Restart</button><button id="new-seed">New randomness</button><span class="keyboard-tip">SPACE play/pause · → step · R restart</span></div>
           <div id="ensemble-controls" class="transport hidden"><button class="primary" id="run-ensemble">▶ Run outbreaks</button><button id="cancel-ensemble" disabled>Cancel</button><span class="keyboard-tip">Each outbreak begins with one infected individual.</span></div>
           <div class="stats-row" aria-live="polite">
@@ -120,17 +120,17 @@
            <div class="compare-main">
              <div class="compare-grid">
              <article class="compare-card">
-               <div class="compare-card-header"><span class="compare-number">01</span><div><h4>Single infected seed</h4><p>One site at x = 200 · watch the outbreak spread</p></div></div>
-               <div class="compare-raster-view" id="compare-seed-view" tabindex="0" aria-label="Scrollable space-time history for the seed"><canvas class="compare-raster" id="compare-seed" width="800" height="2402" role="img" aria-label="Space-time growth from one infected seed"></canvas></div>
+               <div class="compare-card-header"><span class="compare-number">01</span><div><h4>Single infected seed</h4><p>One site at i = 200 · watch the outbreak spread</p></div></div>
+               <div class="compare-raster-view" id="compare-seed-view" tabindex="0" aria-label="Scrollable space-time history for the seed"><canvas class="compare-raster" id="compare-seed" width="800" height="1201" role="img" aria-label="Space-time growth from one infected seed"></canvas></div>
                <div class="compare-foot"><span>Infected now <strong id="compare-seed-count">1</strong></span><span id="compare-seed-state" class="alive">ALIVE</span></div>
              </article>
              <article class="compare-card">
                <div class="compare-card-header"><span class="compare-number">02</span><div><h4>Initially fully infected</h4><p>All sites infected at t = 0 · watch density relax</p></div></div>
-               <div class="compare-raster-view" id="compare-full-view" tabindex="0" aria-label="Scrollable space-time history for the fully infected lattice"><canvas class="compare-raster" id="compare-full" width="800" height="2402" role="img" aria-label="Space-time evolution from a fully infected lattice"></canvas></div>
+               <div class="compare-raster-view" id="compare-full-view" tabindex="0" aria-label="Scrollable space-time history for the fully infected lattice"><canvas class="compare-raster" id="compare-full" width="800" height="1201" role="img" aria-label="Space-time evolution from a fully infected lattice"></canvas></div>
                <div class="compare-foot"><span>Infected fraction <strong id="compare-full-density">100.0%</strong></span><span id="compare-full-state" class="alive">ACTIVE</span></div>
              </article>
            </div>
-           <div class="compare-axis"><span>← POSITION x →</span><span>TIME t ↓ · 1200 GENERATIONS · SCROLL TO INSPECT FULL HISTORY</span></div>
+           <div class="compare-axis"><span>← POSITION i →</span><span>TIME t ↓ · 1200 GENERATIONS</span></div>
            <div class="transport compare-actions" aria-label="Synchronized controls">
              <button id="compare-play" class="primary">▶ Play both</button><button id="compare-restart">↻ Restart</button><button id="compare-random">New realizations</button>
            </div>
@@ -158,7 +158,7 @@
    No spontaneous infections. Designed to run locally with no build tooling. */
 (() => {
   'use strict';
-  const W = 400, T = 1200, RASTER_W = 2 * W, RASTER_H = 2 * T + 2;
+  const W = 400, T = 1200, RASTER_W = 2 * W, RASTER_H = T + 1;
   const seedX = Math.floor(W / 2);
   const $ = id => document.getElementById(id);
   const canvas = $('spacetime'), g = canvas.getContext('2d', {alpha:false});
@@ -223,7 +223,7 @@
   function backgroundRaster() {g.fillStyle=rasterBack;g.fillRect(0,0,RASTER_W,RASTER_H);}
   function rasterRow(step, activity) {
     g.fillStyle=rasterActive;
-    for(let x=0;x<W;x++) if(activity[x])g.fillRect(rasterX(x,step),2*step,2,2);
+    for(let x=0;x<W;x++) if(activity[x])g.fillRect(rasterX(x,step),step,2,1);
   }
   function displayProbability() {
     elements.p.value=p.toFixed(4); elements.pOut.textContent=p.toFixed(4);
@@ -415,10 +415,10 @@
   const seedInk='#ff7669',fullInk='#70d5b2';
   function initCompareRaster(ctx,ink,a) {
     ctx.fillStyle=rasterBack;ctx.fillRect(0,0,RASTER_W,RASTER_H);
-    ctx.fillStyle=ink;for(let x=0;x<W;x++) if(a[x])ctx.fillRect(rasterX(x,0),0,2,2);
+    ctx.fillStyle=ink;for(let x=0;x<W;x++) if(a[x])ctx.fillRect(rasterX(x,0),0,2,1);
   }
   function compareRasterRow(ctx,ink,a,y){
-    ctx.fillStyle=ink;for(let x=0;x<W;x++)if(a[x])ctx.fillRect(rasterX(x,y),2*y,2,2);
+    ctx.fillStyle=ink;for(let x=0;x<W;x++)if(a[x])ctx.fillRect(rasterX(x,y),y,2,1);
   }
   const compareViews=[$('compare-seed-view'),$('compare-full-view')];
   for(const [i,el] of compareViews.entries()){
