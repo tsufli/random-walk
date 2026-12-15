@@ -147,7 +147,7 @@ input[type=range]{margin:7px 0 3px}
          <div id="trials-control" class="control-section hidden"><label for="trials">NUMBER OF OUTBREAKS</label><select id="trials"><option value="100">100 trials · quick</option><option value="400" selected>400 trials · clearer</option><option value="1200">1,200 trials · smooth</option></select><label for="ensemble-metric" class="select-second">PLOT QUANTITY</label><select id="ensemble-metric"><option value="survival">Survival probability P(t)</option><option value="mass">Average infected count N(t)</option></select></div>
        </aside>
              </div>
-             <div class="chart-panel legacy-chart"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED QUANTITY</span><h3 id="chart-title">Infected fraction ρ(t)</h3></div><label class="toggle"><input id="log-scale" type="checkbox" /><span>Log–log axes</span></label></div>
+             <div class="chart-panel legacy-chart"><div class="chart-head"><div><h3 id="chart-title">Infected fraction ρ(t)</h3></div></div>
           <canvas id="timeseries" width="600" height="440" role="img" aria-label="Time series of the selected order parameter or survival statistic"></canvas></div>
            </div><!-- /legacy-side -->
          </div><!-- /legacy-display -->
@@ -204,7 +204,7 @@ input[type=range]{margin:7px 0 3px}
     restart: $('restart'), newSeed: $('new-seed'),
     title: $('screen-title'), count: $('active-stat'), time: $('time-stat'),
     activeLabel: $('active-label'),
-    log: $('log-scale'), chartTitle: $('chart-title'), 
+    chartTitle: $('chart-title'), 
     simControls: $('sim-controls'), ensembleControls: $('ensemble-controls'),
     placeholder: $('ensemble-placeholder'), ensembleRun: $('run-ensemble'),
     ensembleCancel: $('cancel-ensemble'), progress: $('progress-bar'),
@@ -391,51 +391,39 @@ input[type=range]{margin:7px 0 3px}
     elements.ensembleRun.disabled=false;elements.ensembleCancel.disabled=true;
     if(ensemble)elements.progressLabel.textContent+=` · stopped`;
   }
-  function isLog() {return elements.log.checked;}
   function renderChart() {
     const w=plot.width,h=plot.height;
     cg.clearRect(0,0,w,h);cg.fillStyle='#112437';cg.fillRect(0,0,w,h);
-    const pad={left:62,right:23,top:20,bottom:43};const dw=w-pad.left-pad.right,dh=h-pad.top-pad.bottom;
-    const log=isLog();
-    cg.font='12px "Source Sans 3", Arial, sans-serif';cg.lineWidth=1;
+    const pad={left:76,right:23,top:22,bottom:49};const dw=w-pad.left-pad.right,dh=h-pad.top-pad.bottom;
+    cg.font='15px "Source Sans 3", Arial, sans-serif';cg.lineWidth=1;
     if(!values.length){
       cg.fillStyle='#8caabe';cg.textAlign='center';
       cg.fillText(mode==='ensemble'?'Run an ensemble to see the survival law':'No measurements yet',w/2,h/2);
       return;
     }
-    const entries=values.map((y,x)=>({x,y})).filter(pt=>pt.x>=(log?1:0)&&Number.isFinite(pt.y)&&(!log||pt.y>0));
+    const entries=values.map((y,x)=>({x,y})).filter(pt=>Number.isFinite(pt.y));
     if(!entries.length)return;
-    let minY=Math.min(...entries.map(e=>e.y)),maxY=Math.max(...entries.map(e=>e.y));
-    let lo,hi;
-    if (log) {
-      lo=Math.pow(10,Math.floor(Math.log10(Math.max(minY*.75,1e-4))*2)/2);
-      hi=Math.pow(10,Math.ceil(Math.log10(maxY*1.4)*2)/2);
-      if(hi<=lo)hi=lo*10;
-    } else {
-      lo=0;
-      const boundedDensity = mode==='seed' || mode==='full' || (mode==='ensemble' && elements.metric.value==='survival');
-      hi=boundedDensity ? 1 : (maxY>0?maxY*1.12:1);
-    }
-    const fx=x=>pad.left+dw*(log?Math.log(Math.max(1,x))/Math.log(T):x/T);
-    const fy=y=>pad.top+dh*(1-(log?(Math.log(y)-Math.log(lo))/(Math.log(hi)-Math.log(lo)):(y-lo)/(hi-lo)));
-    // Axes and guides.
-    const tickX=log?[1,2,5,10,20,50,100,200,500,1000,2000,2400]:[0,400,800,1200,1600,2000,2400];
-    const boundedDensity = !log && (mode==='seed' || mode==='full' || (mode==='ensemble' && elements.metric.value==='survival'));
-    const yIntervals = boundedDensity ? 10 : 4;
+    const maxY=Math.max(...entries.map(e=>e.y));
+    const boundedDensity = mode==='seed' || mode==='full' || (mode==='ensemble' && elements.metric.value==='survival');
+    const lo=0,hi=boundedDensity?1:(maxY>0?maxY*1.12:1);
+    const fx=x=>pad.left+dw*x/T;
+    const fy=y=>pad.top+dh*(1-(y-lo)/(hi-lo));
+    const tickX=[0,400,800,1200,1600,2000,2400];
+    const yIntervals=boundedDensity?10:5;
     for(let j=0;j<=yIntervals;j++){
       const y=pad.top+j*dh/yIntervals;
       cg.strokeStyle='#294255';cg.beginPath();cg.moveTo(pad.left,y);cg.lineTo(w-pad.right,y);cg.stroke();
-      const value=log?hi*Math.pow(lo/hi,j/4):hi*(1-j/yIntervals);
+      const value=hi*(1-j/yIntervals);
       const format=boundedDensity?value.toFixed(1):value>=10?value.toFixed(0):value>=1?value.toFixed(2):value>=.01?value.toFixed(3):value.toExponential(0);
-      cg.fillStyle='#85a4b6';cg.textAlign='right';cg.fillText(format,pad.left-12,y+4);
+      cg.fillStyle='#a4bdca';cg.textAlign='right';cg.fillText(format,pad.left-12,y+5);
     }
     for(const x of tickX){
       const xx=fx(x);cg.strokeStyle='#284052';cg.beginPath();cg.moveTo(xx,pad.top);cg.lineTo(xx,pad.top+dh);cg.stroke();
-      cg.fillStyle='#85a4b6';cg.textAlign='center';cg.fillText(String(x),xx,h-pad.bottom+19);
+      cg.fillStyle='#a4bdca';cg.textAlign='center';cg.fillText(String(x),xx,h-pad.bottom+22);
     }
-    cg.fillStyle='#9ab6c7';cg.textAlign='center';cg.fillText('time t',pad.left+dw/2,h-7);
+    cg.fillStyle='#b4cbd6';cg.textAlign='center';cg.fillText('time t',pad.left+dw/2,h-6);
     const yLabel=mode==='ensemble'?(elements.metric.value==='survival'?'survival probability':'mean infected sites'):'infected fraction';
-    cg.save();cg.translate(15,pad.top+dh/2);cg.rotate(-Math.PI/2);cg.fillText(yLabel,0,0);cg.restore();
+    cg.save();cg.translate(18,pad.top+dh/2);cg.rotate(-Math.PI/2);cg.fillText(yLabel,0,0);cg.restore();
     cg.strokeStyle='#ff7669';cg.lineWidth=2.6;cg.lineJoin='round';cg.beginPath();
     let begun=false;
     for(const e of entries){const xx=fx(e.x),yy=fy(e.y);if(!Number.isFinite(yy))continue;
@@ -523,20 +511,20 @@ input[type=range]{margin:7px 0 3px}
     const c=comparison;if(!c)return;
     const w=comparePlot.width,h=comparePlot.height;
     cpg.fillStyle='#112437';cpg.fillRect(0,0,w,h);
-    const left=64,right=21,top=22,bottom=43,dw=w-left-right,dh=h-top-bottom;
+    const left=76,right=21,top=22,bottom=49,dw=w-left-right,dh=h-top-bottom;
     const fx=t=>left+dw*t/T,fy=v=>top+dh*(1-v);
-    cpg.font='12px "Source Sans 3", Arial, sans-serif';cpg.lineWidth=1;
+    cpg.font='15px "Source Sans 3", Arial, sans-serif';cpg.lineWidth=1;
     for(let k=0;k<=10;k++){
       const v=k/10,y=fy(v);
       cpg.strokeStyle='#2d495d';cpg.beginPath();cpg.moveTo(left,y);cpg.lineTo(w-right,y);cpg.stroke();
-      cpg.fillStyle='#96b1bf';cpg.textAlign='right';cpg.fillText(v.toFixed(1),left-12,y+4);
+      cpg.fillStyle='#a4bdca';cpg.textAlign='right';cpg.fillText(v.toFixed(1),left-12,y+5);
     }
     for(const tt of [0,400,800,1200,1600,2000,2400]){
       const x=fx(tt);cpg.strokeStyle='#20394b';cpg.beginPath();cpg.moveTo(x,top);cpg.lineTo(x,top+dh);cpg.stroke();
-      cpg.fillStyle='#96b1bf';cpg.textAlign='center';cpg.fillText(tt,x,h-bottom+19);
+      cpg.fillStyle='#a4bdca';cpg.textAlign='center';cpg.fillText(tt,x,h-bottom+22);
     }
-    cpg.fillStyle='#96b1bf';cpg.textAlign='center';cpg.fillText('generation t',left+dw/2,h-8);
-    cpg.save();cpg.translate(18,top+dh/2);cpg.rotate(-Math.PI/2);cpg.fillText('infected fraction',0,0);cpg.restore();
+    cpg.fillStyle='#b4cbd6';cpg.textAlign='center';cpg.fillText('generation t',left+dw/2,h-6);
+    cpg.save();cpg.translate(20,top+dh/2);cpg.rotate(-Math.PI/2);cpg.fillText('infected fraction',0,0);cpg.restore();
     for(const [arr,color] of [[c.seedDensity,seedInk],[c.fullDensity,fullInk]]){
       cpg.strokeStyle=color;cpg.lineWidth=2.6;cpg.lineJoin='round';cpg.beginPath();
       arr.forEach((v,t)=>{if(!t)cpg.moveTo(fx(t),fy(v));else cpg.lineTo(fx(t),fy(v));});cpg.stroke();
@@ -580,7 +568,6 @@ input[type=range]{margin:7px 0 3px}
     renderChart();
   });
   elements.trials.addEventListener('change',()=>{if(ensemble&&ensemble.done<ensemble.total)cancelEnsemble();});
-  elements.log.addEventListener('change',renderChart);
   document.addEventListener('keydown',e=>{
     if(e.target instanceof HTMLElement && ['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName))return;
     if(mode==='ensemble')return;
