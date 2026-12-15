@@ -72,6 +72,23 @@
 @media(max-width:1100px){.compare-layout{grid-template-columns:1fr}.compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1050px){.legacy-layout{grid-template-columns:1fr}}
 @media(max-width:680px){.compare-grid{grid-template-columns:1fr}}
+/* Give the density histories more room while keeping the controls compact. */
+.control-card{padding:13px 16px}
+.control-head{padding-bottom:11px;font-size:10px}
+.parameter-label{margin:13px 0 4px;font-size:9px}
+.p-output output{font-size:31px;line-height:1.15}
+input[type=range]{margin:10px 0 4px}
+.slider-limits{font-size:9px}
+.preset-label{margin:14px 0 7px;font-size:9px}
+.presets button{padding:7px 3px;font-size:10px}
+.presets button small{font-size:10px;margin-top:2px}
+.control-section{margin-top:12px}
+.control-section>label{font-size:9px}
+.control-section select{padding:8px;margin-top:6px}
+.control-section .select-second{margin-top:11px}
+.legacy-chart #timeseries{width:100%;height:auto}
+.compare-chart #compare-plot{width:100%;height:auto}
+
 </style>
 </head>
 <body>
@@ -113,7 +130,7 @@
        </aside>
              </div>
              <div class="chart-panel legacy-chart"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED QUANTITY</span><h3 id="chart-title">Infected fraction ρ(t)</h3></div><label class="toggle"><input id="log-scale" type="checkbox" /><span>Log–log axes</span></label></div>
-          <canvas id="timeseries" width="420" height="340" role="img" aria-label="Time series of the selected order parameter or survival statistic"></canvas></div>
+          <canvas id="timeseries" width="600" height="440" role="img" aria-label="Time series of the selected order parameter or survival statistic"></canvas></div>
            </div><!-- /legacy-side -->
          </div><!-- /legacy-display -->
          <div id="compare-display" class="compare-layout">
@@ -139,7 +156,7 @@
              <div id="compare-control-slot"></div>
              <div class="compare-overview"><span>SYNCHRONIZED GENERATION</span><output id="compare-time">0 / 2400</output></div>
            <div class="chart-panel compare-chart"><div class="chart-head"><div><span class="chart-eyebrow">MEASURED DENSITIES · EACH SINGLE REALIZATION</span><h3>Global infected fraction ρ(t)</h3></div></div>
-             <canvas id="compare-plot" width="900" height="288" role="img" aria-label="Comparison of infected density from the seed and fully infected lattice"></canvas>
+             <canvas id="compare-plot" width="900" height="420" role="img" aria-label="Comparison of infected density from the seed and fully infected lattice"></canvas>
              <div class="compare-legend"><span><i style="background:#ff7669"></i>Seed: ρ(t)</span><span><i style="background:#70d5b2"></i>Initially fully infected: ρ(t)</span></div>
              <p class="compare-lead">The full-lattice density fluctuates around a nonzero level for sufficiently large transmission probabilities. Its recent 30-generation average is <strong id="compare-average">—</strong>. The seed curve measures infected fraction, <em>not</em> survival probability. A single seed may die even when the full-lattice activity persists. On a finite lattice, extinction ultimately occurs at 0 &lt; p &lt; 1.</p>
            </div>
