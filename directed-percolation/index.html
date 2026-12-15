@@ -89,6 +89,24 @@ input[type=range]{margin:10px 0 4px}
 .legacy-chart #timeseries{width:100%;height:auto}
 .compare-chart #compare-plot{width:100%;height:auto}
 
+/* Stronger on-screen sizing: canvas attributes alone do not enlarge the CSS box. */
+@media(min-width:1051px){
+  .legacy-layout{grid-template-columns:minmax(0,1fr) minmax(380px,420px);gap:18px}
+}
+@media(min-width:1101px){
+  .compare-layout{grid-template-columns:minmax(0,1.45fr) minmax(380px,1fr);gap:18px}
+}
+.legacy-chart #timeseries{display:block;width:100%;height:320px}
+.compare-chart #compare-plot{display:block;width:100%;height:320px}
+.control-card{padding:10px 14px}
+.control-head{padding-bottom:8px}
+.parameter-label{margin:10px 0 3px}
+.p-output output{font-size:28px}
+input[type=range]{margin:7px 0 3px}
+.preset-label{margin:10px 0 6px}
+.presets button{padding:6px 2px}
+.control-section{margin-top:9px}
+
 </style>
 </head>
 <body>
