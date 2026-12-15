@@ -219,7 +219,7 @@
     }
     return (Date.now() ^ Math.floor(Math.random()*0xffffffff)) >>> 0;
   }
-  function rasterX(x,step) { return (2*x-step+RASTER_W*2)%RASTER_W; }
+  function rasterX(x,step) { const shifted=(2*x-step)%RASTER_W; return shifted<0?shifted+RASTER_W:shifted; }
   function backgroundRaster() {g.fillStyle=rasterBack;g.fillRect(0,0,RASTER_W,RASTER_H);}
   function rasterRow(step, activity) {
     g.fillStyle=rasterActive;
