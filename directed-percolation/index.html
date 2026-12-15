@@ -412,18 +412,21 @@ input[type=range]{margin:7px 0 3px}
       hi=Math.pow(10,Math.ceil(Math.log10(maxY*1.4)*2)/2);
       if(hi<=lo)hi=lo*10;
     } else {
-      lo=0;hi=maxY>0?maxY*1.12:1;
-      if(mode==='full'||(mode==='ensemble'&&elements.metric.value==='survival'))hi=Math.max(hi,1.02);
+      lo=0;
+      const boundedDensity = mode==='seed' || mode==='full' || (mode==='ensemble' && elements.metric.value==='survival');
+      hi=boundedDensity ? 1 : (maxY>0?maxY*1.12:1);
     }
     const fx=x=>pad.left+dw*(log?Math.log(Math.max(1,x))/Math.log(T):x/T);
     const fy=y=>pad.top+dh*(1-(log?(Math.log(y)-Math.log(lo))/(Math.log(hi)-Math.log(lo)):(y-lo)/(hi-lo)));
     // Axes and guides.
     const tickX=log?[1,2,5,10,20,50,100,200,500,1000,2000,2400]:[0,400,800,1200,1600,2000,2400];
-    for(let j=0;j<5;j++){
-      const y=pad.top+j*dh/4;
+    const boundedDensity = !log && (mode==='seed' || mode==='full' || (mode==='ensemble' && elements.metric.value==='survival'));
+    const yIntervals = boundedDensity ? 10 : 4;
+    for(let j=0;j<=yIntervals;j++){
+      const y=pad.top+j*dh/yIntervals;
       cg.strokeStyle='#294255';cg.beginPath();cg.moveTo(pad.left,y);cg.lineTo(w-pad.right,y);cg.stroke();
-      const value=log?hi*Math.pow(lo/hi,j/4):hi*(1-j/4);
-      const format=value>=10?value.toFixed(0):value>=1?value.toFixed(2):value>=.01?value.toFixed(3):value.toExponential(0);
+      const value=log?hi*Math.pow(lo/hi,j/4):hi*(1-j/yIntervals);
+      const format=boundedDensity?value.toFixed(1):value>=10?value.toFixed(0):value>=1?value.toFixed(2):value>=.01?value.toFixed(3):value.toExponential(0);
       cg.fillStyle='#85a4b6';cg.textAlign='right';cg.fillText(format,pad.left-12,y+4);
     }
     for(const x of tickX){
@@ -523,10 +526,10 @@ input[type=range]{margin:7px 0 3px}
     const left=64,right=21,top=22,bottom=43,dw=w-left-right,dh=h-top-bottom;
     const fx=t=>left+dw*t/T,fy=v=>top+dh*(1-v);
     cpg.font='12px "Source Sans 3", Arial, sans-serif';cpg.lineWidth=1;
-    for(let k=0;k<=4;k++){
-      const v=k/4,y=fy(v);
+    for(let k=0;k<=10;k++){
+      const v=k/10,y=fy(v);
       cpg.strokeStyle='#2d495d';cpg.beginPath();cpg.moveTo(left,y);cpg.lineTo(w-right,y);cpg.stroke();
-      cpg.fillStyle='#96b1bf';cpg.textAlign='right';cpg.fillText(v.toFixed(2),left-12,y+4);
+      cpg.fillStyle='#96b1bf';cpg.textAlign='right';cpg.fillText(v.toFixed(1),left-12,y+4);
     }
     for(const tt of [0,400,800,1200,1600,2000,2400]){
       const x=fx(tt);cpg.strokeStyle='#20394b';cpg.beginPath();cpg.moveTo(x,top);cpg.lineTo(x,top+dh);cpg.stroke();
