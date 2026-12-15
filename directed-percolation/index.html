@@ -391,6 +391,15 @@ input[type=range]{margin:7px 0 3px}
     elements.ensembleRun.disabled=false;elements.ensembleCancel.disabled=true;
     if(ensemble)elements.progressLabel.textContent+=` · stopped`;
   }
+  function drawYAxis(ctx,{left,right,width,top,height,max=1,intervals=10,format}) {
+    ctx.font='15px "Source Sans 3", Arial, sans-serif';
+    for(let j=0;j<=intervals;j++){
+      const value=max*(1-j/intervals),y=top+height*j/intervals;
+      ctx.strokeStyle='#294255';ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();
+      const label=format?format(value):value.toFixed(1);
+      ctx.fillStyle='#a4bdca';ctx.textAlign='right';ctx.fillText(label,left-12,y+5);
+    }
+  }
   function renderChart() {
     const w=plot.width,h=plot.height;
     cg.clearRect(0,0,w,h);cg.fillStyle='#112437';cg.fillRect(0,0,w,h);
@@ -404,19 +413,12 @@ input[type=range]{margin:7px 0 3px}
     const entries=values.map((y,x)=>({x,y})).filter(pt=>Number.isFinite(pt.y));
     if(!entries.length)return;
     const maxY=Math.max(...entries.map(e=>e.y));
-    const boundedDensity = mode==='seed' || mode==='full' || (mode==='ensemble' && elements.metric.value==='survival');
+    const boundedDensity = mode!=='ensemble' || elements.metric.value==='survival';
     const lo=0,hi=boundedDensity?1:(maxY>0?maxY*1.12:1);
     const fx=x=>pad.left+dw*x/T;
     const fy=y=>pad.top+dh*(1-(y-lo)/(hi-lo));
     const tickX=[0,400,800,1200,1600,2000,2400];
-    const yIntervals=boundedDensity?10:5;
-    for(let j=0;j<=yIntervals;j++){
-      const y=pad.top+j*dh/yIntervals;
-      cg.strokeStyle='#294255';cg.beginPath();cg.moveTo(pad.left,y);cg.lineTo(w-pad.right,y);cg.stroke();
-      const value=hi*(1-j/yIntervals);
-      const format=boundedDensity?value.toFixed(1):value>=10?value.toFixed(0):value>=1?value.toFixed(2):value>=.01?value.toFixed(3):value.toExponential(0);
-      cg.fillStyle='#a4bdca';cg.textAlign='right';cg.fillText(format,pad.left-12,y+5);
-    }
+    drawYAxis(cg,{left:pad.left,right:pad.right,width:w,top:pad.top,height:dh,max:hi,intervals:boundedDensity?10:5,format:boundedDensity?v=>v.toFixed(1):v=>v>=10?v.toFixed(0):v>=1?v.toFixed(2):v>=.01?v.toFixed(3):v.toExponential(0)});
     for(const x of tickX){
       const xx=fx(x);cg.strokeStyle='#284052';cg.beginPath();cg.moveTo(xx,pad.top);cg.lineTo(xx,pad.top+dh);cg.stroke();
       cg.fillStyle='#a4bdca';cg.textAlign='center';cg.fillText(String(x),xx,h-pad.bottom+22);
@@ -514,11 +516,7 @@ input[type=range]{margin:7px 0 3px}
     const left=76,right=21,top=22,bottom=49,dw=w-left-right,dh=h-top-bottom;
     const fx=t=>left+dw*t/T,fy=v=>top+dh*(1-v);
     cpg.font='15px "Source Sans 3", Arial, sans-serif';cpg.lineWidth=1;
-    for(let k=0;k<=10;k++){
-      const v=k/10,y=fy(v);
-      cpg.strokeStyle='#2d495d';cpg.beginPath();cpg.moveTo(left,y);cpg.lineTo(w-right,y);cpg.stroke();
-      cpg.fillStyle='#a4bdca';cpg.textAlign='right';cpg.fillText(v.toFixed(1),left-12,y+5);
-    }
+    drawYAxis(cpg,{left,right,width:w,top,height:dh,max:1,intervals:10});
     for(const tt of [0,400,800,1200,1600,2000,2400]){
       const x=fx(tt);cpg.strokeStyle='#20394b';cpg.beginPath();cpg.moveTo(x,top);cpg.lineTo(x,top+dh);cpg.stroke();
       cpg.fillStyle='#a4bdca';cpg.textAlign='center';cpg.fillText(tt,x,h-bottom+22);
